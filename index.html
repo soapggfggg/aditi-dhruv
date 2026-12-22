@@ -167,7 +167,7 @@ function nextRound(){burst(30);
  if(round===0){startRound(1);}
  else{cloud.style.display='none';hint.style.display='none';
   nameEl.style.display='none';
-  document.getElementById('game').classList.remove('hidden');burst(34);}}
+  document.getElementById('game').classList.remove('hidden');burst(34);setTimeout(startGame,350);}}
 let introDodges=0;const introBtn=document.getElementById('introBtn'),
 introText=document.getElementById('introText');
 const introTaunts=['Oops, the button ran away 😜','One more try, promise 🙈',
@@ -204,7 +204,7 @@ function spawnBubble(){
   el.remove();bubbles=bubbles.filter(o=>o!==b);
   document.getElementById('score').textContent=caught+' / 10';burst(6);
   if(caught>=10)finishGame();};
- document.body.appendChild(el);bubbles.push(b);}
+ el.style.transform=`translate3d(${b.x}px,${b.y}px,0)`;document.body.appendChild(el);bubbles.push(b);}
 function finishGame(){gameOn=false;cancelAnimationFrame(rafId);
  bubbles.forEach(b=>b.el.remove());bubbles=[];
  document.getElementById('gameText').textContent='You caught them all 💗';
@@ -224,11 +224,13 @@ function gameLoop(t){if(!gameOn||document.getElementById('game').classList.conta
 document.addEventListener('pointerdown',e=>{if(!gameOn)return;
  for(const b of [...bubbles]){const cx=b.x+b.sz/2,cy=b.y+b.sz/2;
   if(Math.hypot(e.clientX-cx,e.clientY-cy)<b.sz*.75){b.el.dispatchEvent(new PointerEvent('pointerdown'));break;}}},true);
-document.getElementById('gameStart').onclick=function(){
- this.style.display='none';caught=0;gameOn=true;lastT=performance.now();
+function startGame(){if(gameOn)return;
+ document.getElementById('gameStart').style.display='none';
+ caught=0;gameOn=true;lastT=performance.now();spawnAcc=0;
  document.getElementById('score').textContent='0 / 10';
- spawnBubble();spawnBubble();
- rafId=requestAnimationFrame(gameLoop);};
+ spawnBubble();spawnBubble();spawnBubble();
+ cancelAnimationFrame(rafId);rafId=requestAnimationFrame(gameLoop);}
+document.getElementById('gameStart').onclick=startGame;
 function play(){burst(36);gameOn=false;cancelAnimationFrame(rafId);
  bubbles.forEach(b=>b.el.remove());bubbles=[];
  document.querySelectorAll('.stage').forEach(s=>s.classList.add('hidden'));
