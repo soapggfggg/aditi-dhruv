@@ -62,6 +62,15 @@ transform:translate(-50%,-50%);animation:popring .45s ease-out forwards}
 animation:popemoji .5s ease-out forwards}
 @keyframes popemoji{40%{transform:translate(-50%,-60%) scale(1.6) rotate(-8deg);opacity:1}
 to{transform:translate(-50%,-110%) scale(.4) rotate(10deg);opacity:0}}
+#love{justify-content:flex-end;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+.rows{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;overflow:hidden;pointer-events:none}
+.row{white-space:nowrap;overflow:hidden;font-family:Georgia,serif}
+.row div{display:inline-block;animation:marquee var(--d,28s) linear infinite;will-change:transform}
+.row.rev div{animation-direction:reverse}
+.row b{font-weight:500;font-size:clamp(26px,7.5vw,44px);color:rgba(255,214,228,.92);
+text-shadow:0 0 22px rgba(255,120,165,.55)}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#love .btn{position:relative;z-index:2}
 .burst{position:fixed;pointer-events:none;z-index:9;animation:fly 1.7s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) scale(1.5) rotate(24deg);opacity:0}}
 .arain{position:fixed;top:-40px;z-index:5;font-family:Georgia,serif;color:rgba(255,179,201,.8);
@@ -109,7 +118,7 @@ pointer-events:none;animation:fall linear forwards}
 
 <section class="stage hidden" id="love">
  <div class="rows" id="rows"></div>
- <button class="btn" id="loveNext">Continue 💗</button>
+ <button class="btn" id="loveNext">Click to see the video again 💗</button>
 </section>
 <script>
 const vid=document.getElementById('vid'),cloud=document.getElementById('cloud'),
@@ -202,7 +211,7 @@ function finishGame(){gameOn=false;cancelAnimationFrame(rafId);
  burst(36);setTimeout(()=>{
   document.getElementById('game').classList.add('hidden');
   document.getElementById('ready').classList.remove('hidden');},900);}
-function gameLoop(t){if(!gameOn)return;
+function gameLoop(t){if(!gameOn||document.getElementById('game').classList.contains('hidden')){bubbles.forEach(b=>b.el.remove());bubbles=[];return;}
  const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;
  spawnAcc+=dt;
  if(spawnAcc>.7&&bubbles.length<7){spawnAcc=0;spawnBubble();}
@@ -220,27 +229,23 @@ document.getElementById('gameStart').onclick=function(){
  document.getElementById('score').textContent='0 / 10';
  spawnBubble();spawnBubble();
  rafId=requestAnimationFrame(gameLoop);};
-function play(){burst(36);
+function play(){burst(36);gameOn=false;cancelAnimationFrame(rafId);
+ bubbles.forEach(b=>b.el.remove());bubbles=[];
  document.querySelectorAll('.stage').forEach(s=>s.classList.add('hidden'));
  setTimeout(()=>{const w=document.getElementById('wrap');w.style.display='flex';w.style.filter='';
-  vid.currentTime=0;vid.play();},550);}
+  vid.loop=false;vid.muted=false;vid.volume=1;vid.currentTime=0;vid.play();},550);}
 document.getElementById('click').onclick=play;
 document.getElementById('replay').onclick=play;
-const phrases=['I love you','Te amo',"Je t'aime",
- 'Ti amo','Ich liebe dich','愛してる','사랑해','我爱你','أحبك',
- 'Seni seviyorum','Я тебя люблю','আমি তোমাকে ভালোবাসি','நான் உன்னை காதலிக்கிறேன்',
- 'నేను నిన్ను ప్రేమిస్తున్నాను','मी तुझ्यावर प्रेम करतो','હું તને પ્રેમ કરું છું',
- 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു','ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ',
- 'Eu te amo','Mahal kita'];
+const phrases=['আমি তোমাকে ভালোবাসি','I love you','愛してる','Te amo',"Je t'aime",'사랑해','أحبك','Ti amo'];
 const rowsEl=document.getElementById('rows');
 for(let r=0;r<7;r++){const row=document.createElement('div');
  row.className='row'+(r%2?' rev':'');row.style.setProperty('--d',(24+r*5)+'s');
- const chunk=phrases.slice(r*4,r*4+9).map(p=>`<b>${p}</b>`).join(' 💗 ')+' 💗 ';
+ const chunk=`<b>${phrases[r%phrases.length]}</b> 💗 `.repeat(4);
  row.innerHTML=`<div>${chunk.repeat(2)}</div>`;rowsEl.appendChild(row);}
 vid.onended=()=>{
- vid.loop=true;vid.muted=true;vid.currentTime=0;vid.play();
- const w=document.getElementById('wrap');w.classList.add('lovebg');w.style.filter='brightness(.72) saturate(1.15)';
- document.getElementById('love').classList.remove('hidden');burst(30);};
+ vid.pause();vid.loop=false;
+ document.getElementById('wrap').style.display='none';
+ document.getElementById('love').classList.remove('hidden');burst(40);};
 document.getElementById('loveNext').onclick=()=>{
  vid.pause();vid.loop=false;vid.muted=false;
  document.getElementById('wrap').style.display='none';
