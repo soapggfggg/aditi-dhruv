@@ -49,6 +49,17 @@ box-shadow:0 0 22px rgba(255,120,165,.45);transform:translateY(-4px) rotate(-3de
 z-index:6;text-align:center;color:#f3d9e2;font-size:17px;padding:0 24px}
 #wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:4}
 video{width:100vw;height:100dvh;object-fit:contain;background:#000}
+.catch{position:fixed;left:0;top:0;z-index:8;display:grid;place-items:center;border-radius:50%;
+background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,180,205,.18) 45%,rgba(255,120,165,.10) 75%);
+border:1.5px solid rgba(255,210,225,.75);box-shadow:inset 0 0 18px rgba(255,255,255,.35),0 10px 26px rgba(255,120,165,.25);
+cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform}
+.popring{position:fixed;z-index:9;border-radius:50%;border:3px solid rgba(255,179,201,.9);pointer-events:none;
+transform:translate(-50%,-50%);animation:popring .45s ease-out forwards}
+@keyframes popring{from{width:20px;height:20px;opacity:1}to{width:150px;height:150px;opacity:0}}
+.popemoji{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%);
+animation:popemoji .5s ease-out forwards}
+@keyframes popemoji{40%{transform:translate(-50%,-60%) scale(1.6) rotate(-8deg);opacity:1}
+to{transform:translate(-50%,-110%) scale(.4) rotate(10deg);opacity:0}}
 .burst{position:fixed;pointer-events:none;z-index:9;animation:fly 1.7s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) scale(1.5) rotate(24deg);opacity:0}}
 .arain{position:fixed;top:-40px;z-index:5;font-family:Georgia,serif;color:rgba(255,179,201,.8);
@@ -171,8 +182,15 @@ function spawnBubble(){
  const b={el,x:Math.max(2,Math.min(innerWidth-sz-2,laneX)),y:-sz-12,sz,
   vy:105+Math.random()*35,sway:5+Math.random()*6,
   phase:Math.random()*6.28,spin:(Math.random()*2-1)*8};
- el.onpointerdown=e=>{e.preventDefault();if(!gameOn)return;
-  caught++;el.remove();bubbles=bubbles.filter(o=>o!==b);
+ el.onpointerdown=e=>{e.preventDefault();if(!gameOn||b.popped)return;b.popped=true;
+  caught++;const cx=b.x+b.sz/2,cy=b.y+b.sz/2;
+  const ring=document.createElement('div');ring.className='popring';
+  ring.style.left=cx+'px';ring.style.top=cy+'px';document.body.appendChild(ring);
+  setTimeout(()=>ring.remove(),480);
+  const pe=document.createElement('div');pe.className='popemoji';pe.textContent=el.textContent;
+  pe.style.left=cx+'px';pe.style.top=cy+'px';pe.style.fontSize=el.style.fontSize;
+  document.body.appendChild(pe);setTimeout(()=>pe.remove(),520);
+  el.remove();bubbles=bubbles.filter(o=>o!==b);
   document.getElementById('score').textContent=caught+' / 10';burst(6);
   if(caught>=10)finishGame();};
  document.body.appendChild(el);bubbles.push(b);}
